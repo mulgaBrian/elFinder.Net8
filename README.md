@@ -1,6 +1,11 @@
 # elFinder.Net8
 <img src="https://raw.githubusercontent.com/mulgaBrian/elFinder.Net8/main/Assets/logo.png" alt="Logo" width="100px" />
 
+## Notice
+This is the final version of elfinder.Net8.
+
+[elFinder.NetCore](https://github.com/gordon-matt/elFinder.NetCore) is a better choice as Matt has updated his project to generate video thumbnails and custom icons. It also only requires a single [NuGet package](https://www.nuget.org/packages/elFinder.NetCore/1.8.0).
+
 ## Getting Started
 1. Install the NuGet package: https://www.nuget.org/packages/elFinder.Net8/
 2. Look at the [basic demo project](https://github.com/mulgaBrian/elFinder.Net8/tree/main/elFinder.Net.Core/Demos/elFinder.Net.Demo31) for an example of how to integrate it into your web project. (the example uses ASP.NET .Net 8 and some additional packages listed below).
