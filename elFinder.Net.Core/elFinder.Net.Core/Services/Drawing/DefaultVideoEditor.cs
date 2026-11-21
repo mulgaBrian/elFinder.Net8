@@ -9,23 +9,8 @@ namespace elFinder.Net.Core.Services.Drawing
   {
     public bool CanProcessFile(string fileExtension)
     {
-      //return false;
-      string ext = fileExtension.ToLower();
-
-      if (ext == ".mp4"
-          || ext == ".mpeg"
-          || ext == ".mpg"
-          || ext == ".mkv"
-          || ext == ".m4v"
-          || ext == ".avi"
-          || ext == ".mov"
-          || ext == ".webm"
-          || ext == ".wmv")
-      {
-        return true;
-      }
-      else { return false; }
-
+      string ext = fileExtension.ToLowerInvariant();
+      return ext is ".mp4" or ".mpeg" or ".mpg" or ".mkv" or ".m4v" or ".avi" or ".mov" or ".webm" or ".wmv";
     }
 
     public async Task<ImageWithMimeType> GenerateThumbnailAsync(IFile file, int size,
