@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\elFinder.Net.AspNetCore\elFinder.Net.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\elFinder.Net.Core\elFinder.Net.Core.csproj" />
     <ProjectReference Include="..\..\elFinder.Net.Drivers.FileSystem\elFinder.Net.Drivers.FileSystem.csproj" />
     <ProjectReference Include="..\..\Plugins\elFinder.Net.Plugins.FileSystemQuotaManagement\elFinder.Net.Plugins.FileSystemQuotaManagement.csproj" />
     <ProjectReference Include="..\..\Plugins\elFinder.Net.Plugins.LoggingExample\elFinder.Net.Plugins.LoggingExample.csproj" />
