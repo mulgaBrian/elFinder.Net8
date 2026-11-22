@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 
 namespace elFinder.Net.Core
@@ -17,6 +18,8 @@ namespace elFinder.Net.Core
         string StartDirectory { get; set; }
         string ThumbnailUrl { get; set; }
         int ThumbnailSize { get; set; }
+        Size ImageSize { get; set; }
+        Size VideoSize { get; set; }
         char DirectorySeparatorChar { get; set; }
         bool UploadOverwrite { get; set; }
         bool CopyOverwrite { get; set; }
@@ -69,11 +72,11 @@ namespace elFinder.Net.Core
             string thumbnailDirectory = null!,
             char directorySeparatorChar = default)
         {
-      ArgumentNullException.ThrowIfNull(rootDirectory);
-      ArgumentNullException.ThrowIfNull(tempDirectory);
-      ArgumentNullException.ThrowIfNull(url);
+            ArgumentNullException.ThrowIfNull(rootDirectory);
+            ArgumentNullException.ThrowIfNull(tempDirectory);
+            ArgumentNullException.ThrowIfNull(url);
 
-      Driver = driver;
+            Driver = driver;
             RootDirectory = rootDirectory;
             TempDirectory = tempDirectory;
             TempArchiveDirectory = tempArchiveDirectory ?? tempDirectory;
@@ -135,8 +138,8 @@ namespace elFinder.Net.Core
         {
             get => _defaultAttribute; set
             {
-        ArgumentNullException.ThrowIfNull(value);
-        _defaultAttribute = value;
+                ArgumentNullException.ThrowIfNull(value);
+                _defaultAttribute = value;
             }
         }
 
@@ -161,6 +164,8 @@ namespace elFinder.Net.Core
         public virtual IEnumerable<string> UploadAllow { get; set; }
         public virtual IEnumerable<string> UploadDeny { get; set; }
         public virtual IEnumerable<UploadConstraintType> UploadOrder { get; set; }
+        public virtual Size ImageSize { get; set; }
+        public virtual Size VideoSize { get; set; }
 
         public virtual bool IsRoot(IFileSystem fileSystem)
         {

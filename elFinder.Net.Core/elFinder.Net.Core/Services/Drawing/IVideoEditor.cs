@@ -1,4 +1,6 @@
-﻿using System.Threading;
+﻿using Microsoft.Extensions.FileProviders;
+using System.Drawing;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace elFinder.Net.Core.Services.Drawing
@@ -12,5 +14,7 @@ namespace elFinder.Net.Core.Services.Drawing
 
         Task<ImageWithMimeType> GenerateThumbnailInBackgroundAsync(IFile file, int size,
             bool keepAspectRatio, CancellationToken cancellationToken = default);
+
+        Task<Size> GetVideoSize(IFile file);
     }
 }

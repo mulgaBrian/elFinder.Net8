@@ -1,5 +1,7 @@
 ﻿using ImageMagick;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.FileProviders;
+using System.Drawing;
 using ThumbGen;
 using ThumbGen.Builder;
 
@@ -49,7 +51,7 @@ namespace elFinder.Net.Core.Services.Drawing
       //clean up extra jpg
       File.Delete(outFilePath);
 
-      return await Task.FromResult(new ImageWithMimeType(mimeType, memoryStream));
+      return await Task.FromResult(new ImageWithMimeType(mimeType, memoryStream,new Size((int)img.Width, (int)img.Height)));
     }
     public static async Task GenerateAsync(string inputFile, string outputFile, TimeSpan captureTime)
     {
@@ -68,7 +70,6 @@ namespace elFinder.Net.Core.Services.Drawing
       var directory = Path.GetDirectoryName(outputFile)!;
       if (!Directory.Exists(directory))
       {
-        //throw new DirectoryNotFoundException("The output directory does not exist.");
         Directory.CreateDirectory(directory);
       }
       var temporaryFile = Path.Combine(directory, $".thumbnail-{Guid.NewGuid():N}.jpg");
@@ -120,5 +121,13 @@ namespace elFinder.Net.Core.Services.Drawing
 
       return contentType;
     }
+
+        public async Task<Size> GetVideoSize(IFile file)
+        {
+
+
+            Size size = new(640,480);
+            return size;
+        }
   }
 }

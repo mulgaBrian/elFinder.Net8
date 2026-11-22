@@ -1,17 +1,19 @@
 ﻿using System;
+using System.Drawing;
 using System.IO;
 
 namespace elFinder.Net.Core.Services.Drawing
 {
-    public class ImageWithMimeType(string mimeType, Stream stream) : IDisposable
+    public class ImageWithMimeType(string mimeType, Stream stream,Size size) : IDisposable
     {
-    public Stream ImageStream { get; set; } = stream;
+        public Stream ImageStream { get; set; } = stream;
 
-    public string MimeType { get; set; } = mimeType;
+        public string MimeType { get; set; } = mimeType;
+        public Size ImageSize { get; set; } = size;
 
-    #region IDisposable Support
+        #region IDisposable Support
 
-    private bool _disposedValue = false; // To detect redundant calls
+        private bool _disposedValue = false; // To detect redundant calls
 
         protected virtual void Dispose(bool disposing)
         {

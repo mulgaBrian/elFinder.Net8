@@ -1,132 +1,138 @@
 ﻿using elFinder.Net.Core.Helpers;
 using elFinder.Net.Core.Models.FileInfo;
+using elFinder.Net.Core.Models.Response;
 using elFinder.Net.Core.Services;
 using elFinder.Net.Core.Services.Drawing;
+using System.Drawing;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace elFinder.Net.Core.Extensions
 {
-  public static class IFileExtensions
-  {
-    private static readonly MD5 _md5 = MD5.Create();
-
-    public static async Task<string> GetFileMd5Async(this IFile file, CancellationToken cancellationToken = default)
+    public static class IFileExtensions
     {
-      cancellationToken.ThrowIfCancellationRequested();
+        private static readonly MD5 _md5 = MD5.Create();
 
-      string fileName = file.Name;
-      DateTime modified = await file.LastWriteTimeUtcAsync;
-
-      fileName += modified.ToFileTimeUtc();
-      var bytes = Encoding.UTF8.GetBytes(fileName);
-      return BitConverter.ToString(_md5.ComputeHash(bytes)).Replace("-", string.Empty);
-    }
-
-    public static async Task<BaseInfoResponse> ToFileInfoAsync(this IFile file, string parentHash,
-        IVolume volume, IPathParser pathParser, IPictureEditor pictureEditor, IVideoEditor videoEditor,
-        CancellationToken cancellationToken = default)
-    {
-      cancellationToken.ThrowIfCancellationRequested();
-
-      ArgumentNullException.ThrowIfNull(file);
-      ArgumentNullException.ThrowIfNull(volume);
-
-      var fHash = file.GetHash(volume, pathParser);
-      var fileLength = await file.LengthAsync;
-
-      FileInfoResponse response;
-
-      if (volume.ThumbnailUrl != null && fileLength > 0 && file.ObjectAttribute.Read)
-      {
-        if (pictureEditor.CanProcessFile(file.Extension))
+        public static async Task<string> GetFileMd5Async(this IFile file, CancellationToken cancellationToken = default)
         {
-          var imgResponse = new ImageInfoResponse();
-          response = imgResponse;
-          imgResponse.tmb = fHash;
+            cancellationToken.ThrowIfCancellationRequested();
+
+            string fileName = file.Name;
+            DateTime modified = await file.LastWriteTimeUtcAsync;
+
+            fileName += modified.ToFileTimeUtc();
+            var bytes = Encoding.UTF8.GetBytes(fileName);
+            return BitConverter.ToString(_md5.ComputeHash(bytes)).Replace("-", string.Empty);
         }
-        else if (videoEditor.CanProcessFile(file.Extension))
+
+        public static async Task<BaseInfoResponse> ToFileInfoAsync(this IFile file, string parentHash,
+            IVolume volume, IPathParser pathParser, IPictureEditor pictureEditor, IVideoEditor videoEditor,
+            CancellationToken cancellationToken = default)
         {
-          var vidResponse = new VideoInfoResponse();
-          response = vidResponse;
-          vidResponse.tmb = fHash;
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ArgumentNullException.ThrowIfNull(file);
+            ArgumentNullException.ThrowIfNull(volume);
+
+            var fHash = file.GetHash(volume, pathParser);
+            var fileLength = await file.LengthAsync;
+
+            FileInfoResponse response;
+
+            if (volume.ThumbnailUrl != null && fileLength > 0 && file.ObjectAttribute.Read)
+            {
+                if (pictureEditor.CanProcessFile(file.Extension))
+                {
+                    var imgResponse = new ImageInfoResponse();
+                    response = imgResponse;
+                    imgResponse.tmb = fHash;
+                    Size dimensions = await pictureEditor.ImageSize(file.FullName);
+                    imgResponse.dim = $"{dimensions.Width}x{dimensions.Height}";
+                }
+                else if (videoEditor.CanProcessFile(file.Extension))
+                {
+                    var vidResponse = new VideoInfoResponse();
+                    response = vidResponse;
+                    vidResponse.tmb = fHash;
+                    var dim = await videoEditor.GetVideoSize(file);
+                    vidResponse.dim = $"{dim.Width}x{dim.Height}";
+                }
+                else response = new FileInfoResponse();
+            }
+            else response = new FileInfoResponse();
+
+            response.read = file.ObjectAttribute.Read == true ? (byte)1 : (byte)0;
+            response.write = file.ObjectAttribute.Write == true ? (byte)1 : (byte)0;
+            response.locked = file.ObjectAttribute.Locked == true ? (byte)1 : (byte)0;
+            response.name = file.Name;
+            response.size = fileLength;
+            response.ts = new DateTimeOffset(await file.LastWriteTimeUtcAsync).ToUnixTimeSeconds();
+            response.mime = MimeHelper.GetMimeType(file.Extension);
+            response.hash = fHash;
+            response.phash = parentHash;
+            return response;
         }
-        else response = new FileInfoResponse();
-      }
-      else response = new FileInfoResponse();
 
-      response.read = file.ObjectAttribute.Read == true ? (byte)1 : (byte)0;
-      response.write = file.ObjectAttribute.Write == true ? (byte)1 : (byte)0;
-      response.locked = file.ObjectAttribute.Locked == true ? (byte)1 : (byte)0;
-      response.name = file.Name;
-      response.size = fileLength;
-      response.ts = new DateTimeOffset(await file.LastWriteTimeUtcAsync).ToUnixTimeSeconds();
-      response.mime = MimeHelper.GetMimeType(file.Extension);
-      response.hash = fHash;
-      response.phash = parentHash;
-      return response;
-    }
-
-    public static ObjectAttribute GetObjectAttribute(this IFile file, IVolume volume)
-    {
-      var objAttr = new ObjectAttribute(volume.DefaultObjectAttribute)
-      {
-        Write = !volume.IsReadOnly,
-        Locked = volume.IsLocked,
-        ShowOnly = volume.IsShowOnly
-      };
-
-      if (volume.ObjectAttributes != null)
-      {
-        FilteredObjectAttribute[] attributeFilters = volume.ObjectAttributes.Where(x =>
-                    x.FileFilter?.Invoke(file) == true || x.ObjectFilter?.Invoke(file) == true).ToArray();
-
-        foreach (FilteredObjectAttribute attr in attributeFilters)
+        public static ObjectAttribute GetObjectAttribute(this IFile file, IVolume volume)
         {
-          if (attr.Locked != null) objAttr.Locked = attr.Locked.Value;
-          if (attr.Read != null) objAttr.Read = attr.Read.Value;
-          if (attr.Visible != null) objAttr.Visible = attr.Visible.Value;
-          if (attr.Write != null) objAttr.Write = attr.Write.Value;
-          if (attr.ShowOnly != null) objAttr.ShowOnly = attr.ShowOnly.Value;
-          if (attr.Access != null) objAttr.Access = attr.Access.Value;
+            var objAttr = new ObjectAttribute(volume.DefaultObjectAttribute)
+            {
+                Write = !volume.IsReadOnly,
+                Locked = volume.IsLocked,
+                ShowOnly = volume.IsShowOnly
+            };
+
+            if (volume.ObjectAttributes != null)
+            {
+                FilteredObjectAttribute[] attributeFilters = volume.ObjectAttributes.Where(x =>
+                            x.FileFilter?.Invoke(file) == true || x.ObjectFilter?.Invoke(file) == true).ToArray();
+
+                foreach (FilteredObjectAttribute attr in attributeFilters)
+                {
+                    if (attr.Locked != null) objAttr.Locked = attr.Locked.Value;
+                    if (attr.Read != null) objAttr.Read = attr.Read.Value;
+                    if (attr.Visible != null) objAttr.Visible = attr.Visible.Value;
+                    if (attr.Write != null) objAttr.Write = attr.Write.Value;
+                    if (attr.ShowOnly != null) objAttr.ShowOnly = attr.ShowOnly.Value;
+                    if (attr.Access != null) objAttr.Access = attr.Access.Value;
+                }
+            }
+
+            return objAttr;
         }
-      }
 
-      return objAttr;
+        public static MediaType? CanGetThumb(this IFile file, IPictureEditor pictureEditor, IVideoEditor videoEditor,
+            bool verify = true)
+        {
+            if (verify && !file.ObjectAttribute.Read) return null;
+
+            if (pictureEditor.CanProcessFile(file.Extension))
+                return MediaType.Image;
+
+            if (videoEditor.CanProcessFile(file.Extension))
+                return MediaType.Video;
+
+            return null;
+        }
+
+        public static bool CanExtract(this IFile file)
+        {
+            return file.ObjectAttribute.Access;
+        }
+
+        public static bool CanEditImage(this IFile file)
+        {
+            return file.ObjectAttribute.Read && file.ObjectAttribute.Write;
+        }
+
+        public static async Task<bool> CanArchiveToAsync(this IFile destination, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (await destination.ExistsAsync)
+                return destination.ObjectAttribute.Write;
+
+            return destination.Parent?.ObjectAttribute.Write != false;
+        }
     }
-
-    public static MediaType? CanGetThumb(this IFile file, IPictureEditor pictureEditor, IVideoEditor videoEditor,
-        bool verify = true)
-    {
-      if (verify && !file.ObjectAttribute.Read) return null;
-
-      if (pictureEditor.CanProcessFile(file.Extension))
-        return MediaType.Image;
-
-      if (videoEditor.CanProcessFile(file.Extension))
-        return MediaType.Video;
-
-      return null;
-    }
-
-    public static bool CanExtract(this IFile file)
-    {
-      return file.ObjectAttribute.Access;
-    }
-
-    public static bool CanEditImage(this IFile file)
-    {
-      return file.ObjectAttribute.Read && file.ObjectAttribute.Write;
-    }
-
-    public static async Task<bool> CanArchiveToAsync(this IFile destination, CancellationToken cancellationToken = default)
-    {
-      cancellationToken.ThrowIfCancellationRequested();
-
-      if (await destination.ExistsAsync)
-        return destination.ObjectAttribute.Write;
-
-      return destination.Parent?.ObjectAttribute.Write != false;
-    }
-  }
 }
