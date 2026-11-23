@@ -124,9 +124,9 @@ namespace elFinder.Net.Core.Services.Drawing
 
         public async Task<Size> GetVideoSize(IFile file)
         {
+            MagickImage img = new(file.FullName);
 
-
-            Size size = new(640,480);
+            Size size = new((int)img.Width,(int)img.Height);
             return size;
         }
   }

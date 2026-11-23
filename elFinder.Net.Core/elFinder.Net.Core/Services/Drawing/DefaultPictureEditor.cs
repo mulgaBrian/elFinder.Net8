@@ -47,8 +47,8 @@ namespace elFinder.Net.Core.Services.Drawing
             if (quality == 0) { quality = null; }
             try
             {
-                MagickImage image = new MagickImage(input);
-                MagickFormat format = image.Format; //.Metadata.DecodedImageFormat;// (IImageFormat)image.GetConfiguration().ImageFormats;
+                //MagickImage image = new MagickImage(input);
+                MagickFormat format = input.Format; //.Metadata.DecodedImageFormat;// (IImageFormat)image.GetConfiguration().ImageFormats;
                 return ScaleAsync(input, format, width, height, quality);
             }
             catch

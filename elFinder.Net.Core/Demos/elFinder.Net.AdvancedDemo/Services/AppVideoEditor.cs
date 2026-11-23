@@ -2,6 +2,7 @@
 using elFinder.Net.Core.Services.Drawing;
 using ImageMagick;
 using Microsoft.AspNetCore.StaticFiles;
+using System.Drawing;
 using ThumbGen;
 using ThumbGen.Builder;
 
@@ -66,7 +67,7 @@ namespace elFinder.Net.AdvancedDemo.Services
       await img.WriteAsync(memoryStream, MagickFormat.Jpg);
       memoryStream.Position = 0;
 
-      return await Task.FromResult(new ImageWithMimeType(mimeType, memoryStream));
+            return await Task.FromResult(new ImageWithMimeType(mimeType, memoryStream, new System.Drawing.Size((int)img.Width, (int)img.Height)));
     }
     public static async Task GenerateAsync(string inputFile, string outputFile, TimeSpan captureTime)
     {
@@ -130,5 +131,10 @@ namespace elFinder.Net.AdvancedDemo.Services
 
       return contentType;
     }
-  }
+
+        public Task<Size> GetVideoSize(IFile file)
+        {
+            throw new NotImplementedException();
+        }
+    }
 }
