@@ -15,17 +15,18 @@ namespace elFinder.Net.Demo8.Controllers
         private readonly IConnector _connector;
         private readonly IDriver _driver;
         private readonly IWebHostEnvironment _env;
+        private readonly string _thumbFolder = ".thumb";
+        public static string TempPath { get; set; } = string.Empty;  // Path.GetTempPath();
 
         public FilesController(IConnector connector, IDriver driver, IWebHostEnvironment env)
         {
             _env = env;
             _connector = connector;
             _driver = driver;
-            //bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+            TempPath = Path.Join(env.ContentRootPath, "temp");
+
             bool isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
             bool isOsx = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-            //string os = "runtimes/win-x64/native/";
-            //string here = Path.GetFullPath(".");
             string os;
             if (env.IsDevelopment())
             {
@@ -87,12 +88,9 @@ namespace elFinder.Net.Demo8.Controllers
         private async Task SetupConnectorAsync()
         {
             CancellationToken cancellationToken = HttpContext.RequestAborted;
-            // Volumes registration
-            //for (var i = 0; i < 5; i++)
-            //{
             var volume = new Volume(_driver,
                 PathHelper.GetFullPath(Path.Join(_env.WebRootPath, "images")), //Startup.MapPath("images"),
-                Startup.TempPath,
+                TempPath,
                 $"",
                 $"/api/files/thumb/",
                 thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, ".thumb", "images")))
@@ -105,11 +103,10 @@ namespace elFinder.Net.Demo8.Controllers
 
             _connector.AddVolume(volume);
             await volume.Driver.SetupVolumeAsync(volume);
-            //}
 
             var volume2 = new Volume(_driver,
                 PathHelper.GetFullPath(Path.Join(_env.WebRootPath, "downloads")),
-                Startup.TempPath,
+                TempPath,
                 "/downloads",
                 "/api/files/thumb/",
                 thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, ".thumb", "downloads")))
@@ -125,7 +122,7 @@ namespace elFinder.Net.Demo8.Controllers
 
             var volume3 = new Volume(_driver,
                 PathHelper.GetFullPath(Path.Join(_env.WebRootPath, "help")),
-                Startup.TempPath,
+                TempPath,
                 "/help",
                 "/api/files/thumb/",
                 thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, ".thumb", "help")))
