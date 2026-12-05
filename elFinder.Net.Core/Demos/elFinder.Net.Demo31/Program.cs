@@ -1,12 +1,8 @@
 using elFinder.Net.AspNetCore.Extensions;
-using elFinder.Net.Core;
 using elFinder.Net.Drivers.FileSystem.Extensions;
-using elFinder.Net.Drivers.FileSystem.Helpers;
 using elFinder.Net.Drivers.FileSystem.Services;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.Extensions.Hosting;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,9 +12,6 @@ IConfigurationRoot config = new ConfigurationBuilder()
   .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", true, true)
   .Build();
 builder.Configuration.AddConfiguration(config);
-
-
-
 
 #region elFinder
 builder.Services.AddElFinderAspNetCore()
@@ -60,7 +53,7 @@ app.UseRouting();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Files}/{action=Index}/{id?}");
+    pattern: "{controller=Files}/{action=Index}");
 app.MapRazorPages();
 
 app.Run();
