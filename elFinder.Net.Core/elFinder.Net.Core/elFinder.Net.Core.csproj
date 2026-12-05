@@ -17,7 +17,7 @@
       See the example project on Github for usage detail.
     </Description>
     <PackageIcon>logo.png</PackageIcon>
-    <Version>8.1.13</Version>
+    <Version>8.1.15</Version>
     <OutputType>Library</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>annotations</Nullable>
@@ -37,6 +37,7 @@
       v8.1.10: Clean up video thumbs extra jpg files created to make thumbnails for videos.
       v8.1.11: Make popup size the size of the image or video when displayed.
       v8.1.13: Fix video size not working.
+      v8.1.15: Security updates and latest Nuget packages.
     </PackageReleaseNotes>
   </PropertyGroup>
 
@@ -53,10 +54,10 @@
 
 	<ItemGroup>
     <PackageReference Include="FFmpeg.GPL" Version="[20260316.1.0]" />
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
     <PackageReference Include="MetadataExtractor" Version="2.9.3" />
     <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.14" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.14]" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.15]" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="[10.0.14]" />
     <PackageReference Include="Microsoft.Extensions.Primitives" Version="[10.0.14]" />
     <PackageReference Include="MimeTypeMapOfficial" Version="1.0.17" />
