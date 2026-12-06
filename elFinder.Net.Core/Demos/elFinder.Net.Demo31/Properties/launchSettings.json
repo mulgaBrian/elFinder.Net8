@@ -7,7 +7,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "elFinder.Net.Demo8": {
+    "elFinder.Net.Demo": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {

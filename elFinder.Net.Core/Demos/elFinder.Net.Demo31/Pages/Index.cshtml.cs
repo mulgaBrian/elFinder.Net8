@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 
-namespace elFinder.Net.Demo8.Pages
+namespace elFinder.Net.Demo.Pages
 {
   public class IndexModel(ILogger<IndexModel> logger) : PageModel
   {

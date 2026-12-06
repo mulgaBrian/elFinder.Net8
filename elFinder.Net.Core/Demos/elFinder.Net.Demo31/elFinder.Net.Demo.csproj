@@ -8,22 +8,25 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="temp\**" />
     <Compile Remove="thumb\**" />
     <Compile Remove="wwwroot\images\**" />
     <Compile Remove="wwwroot\lib\**" />
+    <Content Remove="temp\**" />
     <Content Remove="thumb\**" />
     <Content Remove="wwwroot\images\**" />
     <Content Remove="wwwroot\lib\**" />
+    <EmbeddedResource Remove="temp\**" />
     <EmbeddedResource Remove="thumb\**" />
     <EmbeddedResource Remove="wwwroot\images\**" />
     <EmbeddedResource Remove="wwwroot\lib\**" />
+    <None Remove="temp\**" />
     <None Remove="thumb\**" />
     <None Remove="wwwroot\images\**" />
     <None Remove="wwwroot\lib\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="FFmpeg.GPL" Version="[20260316.1.0]" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="[10.0.15]" />
   </ItemGroup>
 
@@ -31,10 +34,6 @@
     <ProjectReference Include="..\..\elFinder.Net.AspNetCore\elFinder.Net.AspNetCore.csproj" />
     <ProjectReference Include="..\..\elFinder.Net.Core\elFinder.Net.Core.csproj" />
     <ProjectReference Include="..\..\elFinder.Net.Drivers.FileSystem\elFinder.Net.Drivers.FileSystem.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="temp\" />
   </ItemGroup>
 
 </Project>

@@ -1,20 +1,26 @@
-﻿using Microsoft.Extensions.FileProviders;
-using System.Drawing;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.Drawing;
 
-namespace elFinder.Net.Core.Services.Drawing
+namespace elFinder.Net.Core.Services.Drawing;
+
+/// <summary>
+/// Captures a thumbnail from a video file.
+/// </summary>
+public interface IVideoEditor
 {
-    public interface IVideoEditor
-    {
-        bool CanProcessFile(string fileExtension);
+    /// <summary>
+    /// Determines whether this editor can read the given file extension.
+    /// </summary>
+    bool CanProcessFile(string fileExtension);
 
-        Task<ImageWithMimeType> GenerateThumbnailAsync(IFile file, int size,
-            bool keepAspectRatio, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Captures one frame and scales it to <paramref name="size"/>. Returns null when ffmpeg
+    /// cannot read the file. The caller caches the result beside image thumbnails.
+    /// </summary>
+    Task<ImageWithMimeType> GenerateThumbnailAsync(
+        string videoPath,
+        int size,
+        bool keepAspectRatio,
+        CancellationToken cancellationToken = default);
 
-        Task<ImageWithMimeType> GenerateThumbnailInBackgroundAsync(IFile file, int size,
-            bool keepAspectRatio, CancellationToken cancellationToken = default);
-
-        Task<Size> GetVideoSize(IFile file);
-    }
+    Task<Size?> GetVideoSize(string videoPath);
 }

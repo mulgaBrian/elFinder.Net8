@@ -54,8 +54,8 @@ namespace elFinder.Net.Core.Extensions
                     var vidResponse = new VideoInfoResponse();
                     response = vidResponse;
                     vidResponse.tmb = fHash;
-                    var dim = await videoEditor.GetVideoSize(file);
-                    vidResponse.dim = $"{dim.Width}x{dim.Height}";
+                    var dim = await videoEditor.GetVideoSize(file.FullName);
+                    vidResponse.dim = $"{dim.Value.Width}x{dim.Value.Height}";
                 }
                 else response = new FileInfoResponse();
             }

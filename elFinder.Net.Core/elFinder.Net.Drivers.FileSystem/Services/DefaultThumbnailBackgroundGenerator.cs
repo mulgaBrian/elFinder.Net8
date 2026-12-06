@@ -93,7 +93,7 @@ namespace elFinder.Net.Drivers.FileSystem.Services
 
             if (!await file.ExistsAsync || await tmbFile.ExistsAsync) continue;
 
-            ImageWithMimeType thumb = await _videoEditor.GenerateThumbnailInBackgroundAsync(file, size, keepAspectRatio, cancellationToken: _tokenSource.Token);
+            ImageWithMimeType thumb = await _videoEditor.GenerateThumbnailAsync(file.FullName, size, keepAspectRatio, cancellationToken: _tokenSource.Token);
 
             if (thumb != null)
             {

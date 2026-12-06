@@ -3,11 +3,8 @@ using elFinder.Net.AspNetCore.Helper;
 using elFinder.Net.Core;
 using elFinder.Net.Drivers.FileSystem.Helpers;
 using Microsoft.AspNetCore.Mvc;
-using System.Runtime.InteropServices;
-using ThumbGen;
-using XmpCore.Impl.XPath;
 
-namespace elFinder.Net.Demo8.Controllers
+namespace elFinder.Net.Demo.Controllers
 {
     [Route("/api/files")]
     public class FilesController : Controller
@@ -25,27 +22,27 @@ namespace elFinder.Net.Demo8.Controllers
             _driver = driver;
             TempPath = Path.Join(env.ContentRootPath, "temp");
 
-            bool isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
-            bool isOsx = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-            string os;
-            if (env.IsDevelopment())
-            {
-                os = Path.GetFullPath(".\\bin\\Debug\\net10.0\\runtimes\\win-x64\\native\\");
-            }
-            else
-            {
-                os = Path.GetFullPath(".\\runtimes\\win-x64\\native\\");
-            }
-            if (isLinux) { os = "/usr/lib/x86_64-linux-gnu"; }
-            if (isOsx) { os = "/usr/local/lib/"; } // /opt/homebrew/lib/
-            try
-            {
-                FFmpegBindings.Initialize(os);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
+            //bool isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
+            //bool isOsx = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+            //string os;
+            //if (env.IsDevelopment())
+            //{
+            //    os = Path.GetFullPath(".\\bin\\Debug\\net10.0\\runtimes\\win-x64\\native\\");
+            //}
+            //else
+            //{
+            //    os = Path.GetFullPath(".\\runtimes\\win-x64\\native\\");
+            //}
+            //if (isLinux) { os = "/usr/lib/x86_64-linux-gnu"; }
+            //if (isOsx) { os = "/usr/local/lib/"; } // /opt/homebrew/lib/
+            //try
+            //{
+            //    FFmpegBindings.Initialize(os);
+            //}
+            //catch (Exception ex)
+            //{
+            //    Console.WriteLine(ex.Message);
+            //}
         }
 
         [Route("connector")]

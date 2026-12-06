@@ -5,10 +5,6 @@ using elFinder.Net.Core.Helpers;
 using elFinder.Net.Core.Services.Drawing;
 using elFinder.Net.Drivers.FileSystem.Extensions;
 using elFinder.Net.Drivers.FileSystem.Helpers;
-using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace elFinder.Net.Drivers.FileSystem
 {
@@ -186,7 +182,7 @@ namespace elFinder.Net.Drivers.FileSystem
       if (!await Parent.ExistsAsync)
         await Parent.CreateAsync(verify, cancellationToken: cancellationToken);
 
-      var thumb = await videoEditor.GenerateThumbnailAsync(file, tmbSize, true, cancellationToken: cancellationToken);
+      var thumb = await videoEditor.GenerateThumbnailAsync(file.FullName, tmbSize, true, cancellationToken: cancellationToken);
 
       if (thumb == null) return null;
 

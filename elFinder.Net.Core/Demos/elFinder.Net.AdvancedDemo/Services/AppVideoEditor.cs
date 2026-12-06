@@ -1,140 +1,179 @@
-﻿using elFinder.Net.Core;
-using elFinder.Net.Core.Services.Drawing;
-using ImageMagick;
-using Microsoft.AspNetCore.StaticFiles;
+﻿using elFinder.Net.Core.Services.Drawing;
+using elFinder.NetCore.Ffmpeg;
+using FFMpegCore;
 using System.Drawing;
-using ThumbGen;
-using ThumbGen.Builder;
+using System.Reflection.Metadata;
 
 namespace elFinder.Net.AdvancedDemo.Services
 {
-  public class AppVideoEditor : IVideoEditor
-  {
-    public static readonly IEnumerable<string> VideoExts = new[]
+
+    /// <summary>
+    /// Grabs one frame with ffmpeg and scales it through <see cref="IPictureEditor"/>.
+    /// </summary>
+    public class AppVideoEditor : IVideoEditor
     {
-            ".mp4" , ".avi" , ".mxf" , ".webm" , ".mkv" , ".flv", ".mpeg" , ".mov"
-        };
+        private const int MaxConcurrentCaptures = 2;
+        private static readonly TimeSpan CaptureTimeout = TimeSpan.FromSeconds(15);
+        private static readonly SemaphoreSlim Gate = new(MaxConcurrentCaptures, MaxConcurrentCaptures);
 
-    static AppVideoEditor()
-    {
-      ///FFmpeg.SetExecutablesPath(Path.Combine(AppContext.BaseDirectory, FFmpegDirectory));
-    }
+        private readonly IPictureEditor pictureEditor;
 
-    private readonly IPictureEditor _pictureEditor;
-
-    public AppVideoEditor(IPictureEditor pictureEditor)
-    {
-      _pictureEditor = pictureEditor;
-    }
-
-    public bool CanProcessFile(string fileExtension)
-    {
-      //return false;
-      return VideoExts.Contains(fileExtension, StringComparer.InvariantCultureIgnoreCase);
-
-    }
-
-    public async Task<ImageWithMimeType> GenerateThumbnailAsync(IFile file, int size,
-        bool keepAspectRatio, CancellationToken cancellationToken = default)
-    {
-      ImageWithMimeType thumb = await CreateThumbnailUsingFfmpeg(file.FullName, size);
-
-      return await Task.FromResult(thumb);
-      //return Task.FromResult(default(ImageWithMimeType));
-    }
-
-    public async Task<ImageWithMimeType> GenerateThumbnailInBackgroundAsync(IFile file, int size,
-        bool keepAspectRatio, CancellationToken cancellationToken = default)
-    {
-      ImageWithMimeType thumb = await CreateThumbnailUsingFfmpeg(file.FullName, size);
-
-      return await Task.FromResult(thumb);
-      //return await Task.FromResult(default(ImageWithMimeType));
-    }
-
-
-    protected static async Task<ImageWithMimeType> CreateThumbnailUsingFfmpeg(string mediaFilePath, int size)
-    {
-      TimeSpan captureTime = TimeSpan.FromSeconds(5);
-      string outFileName = Path.ChangeExtension(mediaFilePath, ".jpg");
-      string mediaFileName = Path.GetFileName(outFileName);
-      string outFilePath = Path.Combine("wwwroot", ".thumb", mediaFileName);
-      string mimeType = await GetMimeType(mediaFileName);
-      await GenerateAsync(mediaFilePath, outFilePath, captureTime);
-
-      MagickImage img = new(outFilePath);
-      var memoryStream = new MemoryStream();
-      await img.WriteAsync(memoryStream, MagickFormat.Jpg);
-      memoryStream.Position = 0;
-
-            return await Task.FromResult(new ImageWithMimeType(mimeType, memoryStream, new System.Drawing.Size((int)img.Width, (int)img.Height)));
-    }
-    public static async Task GenerateAsync(string inputFile, string outputFile, TimeSpan captureTime)
-    {
-      if (captureTime < TimeSpan.Zero)
-        throw new ArgumentException("The timestamp must not be negative.");
-
-      inputFile = Path.GetFullPath(inputFile);
-      outputFile = Path.GetFullPath(outputFile);
-      if (!File.Exists(inputFile))
-        throw new FileNotFoundException("The input video does not exist.", inputFile);
-      if (!Path.GetExtension(outputFile).Equals(".jpg", StringComparison.OrdinalIgnoreCase))
-        throw new ArgumentException("Use a .jpg output filename.");
-      //if (File.Exists(outputFile) || Directory.Exists(outputFile))
-      //  throw new IOException("The destination already exists. Choose a new filename.");
-
-      var directory = Path.GetDirectoryName(outputFile)!;
-      if (!Directory.Exists(directory))
-        Directory.CreateDirectory(directory);
-        //throw new DirectoryNotFoundException("The output directory does not exist.");
-      var temporaryFile = Path.Combine(directory, $".thumbnail-{Guid.NewGuid():N}.jpg");
-
-      try
-      {
-        var thumbnailGenerator = ThumbnailGeneratorBuilder
-            .Create()
-            .WithFFmpegVideoCapture()
-            .UseMagickRenderer()
-            .ConfigureRendering(renderingOpts => renderingOpts
-                .WithFrameSize(-1, 108)
-                .WithTiling(options =>
-                {
-                  options.Columns = 1;
-                  options.Rows = 1;
-                })
-                .PreserveFrameAspect(true))
-            .Build(inputFile);
-
-        var opts = new ThumbGenOptions()
-            .WithStartTime(TimeSpan.FromSeconds(5))
-            .WithOutputFilename(Path.GetFullPath(temporaryFile));
-
-        await thumbnailGenerator.ExecuteAsync(opts);
-        File.Move(temporaryFile, outputFile, overwrite: true);
-      }
-      finally
-      {
-        File.Delete(temporaryFile);
-      }
-    }
-
-
-    public async static Task<string> GetMimeType(string fileName)
-    {
-      var provider = new FileExtensionContentTypeProvider();
-      const string defaultContentType = "application/octet-stream";
-
-      if (!provider.TryGetContentType(fileName, out string contentType))
-      {
-        contentType = defaultContentType;
-      }
-
-      return contentType;
-    }
-
-        public Task<Size> GetVideoSize(IFile file)
+        public AppVideoEditor(IPictureEditor editor)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(editor);
+            pictureEditor = editor;
+        }
+
+        public bool CanProcessFile(string fileExtension)
+        {
+            string ext = fileExtension.ToLowerInvariant();
+            return ext is ".mp4" or ".mpeg" or ".mpg" or ".mkv" or ".m4v" or ".avi" or ".mov" or ".webm" or ".wmv";
+        }
+
+        public async Task<ImageWithMimeType> GenerateThumbnailAsync(
+            string videoPath,
+            int size,
+            bool keepAspectRatio,
+            CancellationToken cancellationToken = default)
+        {
+            if (!FfmpegBootstrap.IsAvailable || string.IsNullOrEmpty(videoPath) || !File.Exists(videoPath))
+            {
+                return null;
+            }
+
+            string tempFile = Path.Combine(Path.GetTempPath(), $"elfinder-{Guid.NewGuid():N}.jpg");
+            await Gate.WaitAsync(cancellationToken);
+            try
+            {
+                var at = await GetMidpointAsync(videoPath, cancellationToken);
+                bool captured = await TryCaptureAsync(videoPath, tempFile, at, size, keepAspectRatio, cancellationToken)
+                    || (at > TimeSpan.Zero && await TryCaptureAsync(videoPath, tempFile, TimeSpan.Zero, size, keepAspectRatio, cancellationToken));
+                if (!captured)
+                {
+                    return null;
+                }
+
+                using var frame = File.OpenRead(tempFile);
+                return await pictureEditor.GenerateThumbnailAsync(frame, size, keepAspectRatio);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+            finally
+            {
+                Gate.Release();
+                TryDelete(tempFile);
+            }
+        }
+
+        private static async Task<TimeSpan> GetMidpointAsync(string videoPath, CancellationToken cancellationToken)
+        {
+            // Duration is the longest of the container and its streams, so a missing container duration still yields a midpoint.
+            var media = await FFProbe.AnalyseAsync(videoPath, cancellationToken: cancellationToken);
+            var duration = media.Duration;
+            return duration > TimeSpan.Zero
+                ? TimeSpan.FromTicks(duration.Ticks / 2)
+                : TimeSpan.Zero;
+        }
+
+        private static async Task<bool> TryCaptureAsync(
+            string videoPath,
+            string outputPath,
+            TimeSpan at,
+            int size,
+            bool keepAspectRatio,
+            CancellationToken cancellationToken)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(CaptureTimeout);
+            try
+            {
+                // Kill ffmpeg as soon as the capture is cancelled. The library otherwise waits five seconds.
+                await BuildCapture(videoPath, outputPath, at, size, keepAspectRatio)
+                    .CancellableThrough(timeout.Token, TimeSpan.Zero)
+                    .ProcessAsynchronously();
+
+                return File.Exists(outputPath) && new FileInfo(outputPath).Length > 0;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return false;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Seeking on the input stops at the nearest keyframe, so ffmpeg does not decode up to the exact time.
+        /// The scale filter writes a thumbnail-sized frame, and <c>force_original_aspect_ratio=decrease</c> keeps that frame inside the box.
+        /// <c>protocol_whitelist</c> keeps ffmpeg on local files.
+        /// </summary>
+        internal static FFMpegArgumentProcessor BuildCapture(string videoPath, string outputPath, TimeSpan at, int size, bool keepAspectRatio)
+        {
+            string scale = keepAspectRatio
+                ? $"{size}:{size}:force_original_aspect_ratio=decrease"
+                : $"{size}:{size}";
+
+            return FFMpegArguments
+                .FromFileInput(videoPath, options => options
+                    .WithCustomArgument("-nostdin")
+                    .WithCustomArgument("-protocol_whitelist file")
+                    .WithStartTime(at))
+                .OutputToFile(outputPath, options => options
+                    .DisableAudio()
+                    .WithFrameCount(1)
+                    .WithVideoFilters(filters => filters.WithCustomFilter("scale", scale))
+                    .WithVideoQualityScale(5));
+        }
+
+        private static void TryDelete(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (IOException)
+            {
+            }
+        }
+
+        public async Task<Size?> GetVideoSize(string videoPath)
+        {
+            try
+            {
+                using var stream = File.OpenRead(videoPath);
+                if (Drawing.MetadataReader.TryReadSize(stream, out var headerSize))
+                {
+                    return headerSize;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+
+            try
+            {
+                var mediaInfo = await FFProbe.AnalyseAsync(videoPath);
+                var videoStream = mediaInfo.VideoStreams.FirstOrDefault();
+                return videoStream?.Width is not int width || videoStream.Height is not int height || width <= 0 || height <= 0
+                    ? null
+                    : new Size(width, height);
+            }
+            catch
+            {
+                return null;
+            }
         }
     }
 }

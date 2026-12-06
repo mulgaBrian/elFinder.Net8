@@ -11,14 +11,8 @@ using elFinder.Net.Plugins.FileSystemQuotaManagement.Extensions;
 using elFinder.Net.Plugins.LoggingExample.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using System.IO;
 
 namespace elFinder.Net.AdvancedDemo
 {
@@ -31,11 +25,13 @@ namespace elFinder.Net.AdvancedDemo
         {
             Configuration = configuration;
             WebRootPath = env.WebRootPath;
+            ContentRootPath= env.ContentRootPath;
             StoragePath = new DirectoryInfo(StorageFolder).FullName;
             TempPath = new DirectoryInfo(TempFileFolder).FullName;
         }
 
         public static string WebRootPath { get; private set; }
+        public static string ContentRootPath { get; private set; }
         public static string StoragePath { get; private set; }
         public static string TempPath { get; private set; }
 

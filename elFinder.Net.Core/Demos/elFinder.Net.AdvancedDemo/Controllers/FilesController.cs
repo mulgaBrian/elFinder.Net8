@@ -13,8 +13,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Concurrent;
-using System.Runtime.InteropServices;
-using ThumbGen;
 
 namespace elFinder.Net.AdvancedDemo.Controllers
 {
@@ -57,30 +55,6 @@ namespace elFinder.Net.AdvancedDemo.Controllers
             _storageManager = storageManager;
             _dataContext = dataContext;
             _env = env;
-            //bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-            bool isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
-            bool isOsx = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-            //string os = "runtimes/win-x64/native/";
-            //string here = Path.GetFullPath(".");
-            string os;
-            if (env.IsDevelopment())
-            {
-                os = Path.GetFullPath(".\\bin\\Debug\\net10.0\\runtimes\\win-x64\\native\\");
-            }
-            else
-            {
-                os = Path.GetFullPath(".\\runtimes\\win-x64\\native\\");
-            }
-            if (isLinux) { os = "/usr/lib/x86_64-linux-gnu"; }
-            if (isOsx) { os = "/usr/local/lib/"; } // /opt/homebrew/lib/
-            try
-            {
-                FFmpegBindings.Initialize(os);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
         }
 
         [Route("connector")]
@@ -123,7 +97,7 @@ namespace elFinder.Net.AdvancedDemo.Controllers
 
         private void CustomizeResponse(ConnectorResult connectorResult, IVolume volume, long quota)
         {
-            var storageCache = _storageManager.GetOrCreateDirectoryStorage(volume.RootDirectory,
+            var (Storage, IsInit) = _storageManager.GetOrCreateDirectoryStorage(volume.RootDirectory,
                     (dir) => volume.Driver.CreateDirectory(dir, volume).GetPhysicalStorageUsageAsync(HttpContext.RequestAborted));
 
             if (connectorResult.Response is InitResponse initResp)
@@ -131,7 +105,7 @@ namespace elFinder.Net.AdvancedDemo.Controllers
                 connectorResult.Response = new ApplicationInitResponse(initResp)
                 {
                     quota = quota,
-                    usage = storageCache.Storage
+                    usage = Storage
                 };
             }
             else if (connectorResult.Response is OpenResponse openResp)
@@ -139,7 +113,7 @@ namespace elFinder.Net.AdvancedDemo.Controllers
                 connectorResult.Response = new ApplicationOpenResponse(openResp)
                 {
                     quota = quota,
-                    usage = storageCache.Storage
+                    usage = Storage
                 };
             }
         }

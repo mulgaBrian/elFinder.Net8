@@ -1,7 +1,5 @@
 ﻿using ImageMagick;
 using System.Drawing;
-using System.IO;
-using System.Threading.Tasks;
 
 namespace elFinder.Net.Core.Services.Drawing
 {

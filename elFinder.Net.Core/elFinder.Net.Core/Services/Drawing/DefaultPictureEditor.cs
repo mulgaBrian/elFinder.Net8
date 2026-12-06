@@ -2,8 +2,6 @@
 using ImageMagick;
 using System.Collections.Concurrent;
 using System.Drawing;
-using static elFinder.Net.Core.Models.FileInfo.BaseInfoResponse;
-using static System.Net.Mime.MediaTypeNames;
 namespace elFinder.Net.Core.Services.Drawing
 {
     /// <summary>

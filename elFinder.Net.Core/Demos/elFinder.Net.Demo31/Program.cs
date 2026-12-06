@@ -1,6 +1,7 @@
 using elFinder.Net.AspNetCore.Extensions;
 using elFinder.Net.Drivers.FileSystem.Extensions;
 using elFinder.Net.Drivers.FileSystem.Services;
+using elFinder.NetCore.Ffmpeg;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using System.Text.Json.Serialization;
@@ -41,6 +42,29 @@ builder.Services.AddControllersWithViews()
 
 var app = builder.Build();
 
+
+// Video thumbnails need ffmpeg and ffprobe. A prebuilt copy is downloaded into ./ffmpeg
+// only when neither is already installed. That folder is gitignored. The download is GPL-licensed.
+var ffmpegLogger = app.Services.GetService<ILogger<Program>>();
+try
+{
+    await FfmpegBootstrap.EnsureAsync(
+        new FfmpegBootstrapOptions
+        {
+            PreferLinuxSystemDirectory = true,
+            SearchWellKnownLocations = true,
+            SearchApplicationDirectories = true,
+            DownloadDirectory = Path.Combine(app.Environment.ContentRootPath, "ffmpeg"),
+            DownloadIfMissing = true,
+            RequireFfprobe = true
+        },
+        ffmpegLogger);
+}
+catch (Exception ex)
+{
+    ffmpegLogger.LogWarning(ex, "FFmpeg setup failed. Video thumbnails are disabled.");
+}
+
 var provider = new FileExtensionContentTypeProvider();
 provider.Mappings.Add(".mkv", "video/x-matroska");
 
@@ -57,21 +81,3 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 app.Run();
-
-//namespace elFinder.Net.Demo8
-//{
-//    public class Program
-//    {
-//        public static void Main(string[] args)
-//        {
-//            CreateHostBuilder(args).Build().Run();
-//        }
-
-//        public static IHostBuilder CreateHostBuilder(string[] args) =>
-//            Host.CreateDefaultBuilder(args)
-//                .ConfigureWebHostDefaults(webBuilder =>
-//                {
-//                    webBuilder.UseStartup<Startup>();
-//                });
-//    }
-//}

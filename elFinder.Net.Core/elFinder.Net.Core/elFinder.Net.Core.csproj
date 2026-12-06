@@ -17,7 +17,7 @@
       See the example project on Github for usage detail.
     </Description>
     <PackageIcon>logo.png</PackageIcon>
-    <Version>8.1.15</Version>
+    <Version>8.2.0</Version>
     <OutputType>Library</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>annotations</Nullable>
@@ -30,22 +30,17 @@
   </PropertyGroup>
   <PropertyGroup>
     <PackageReleaseNotes>
-      v8.1.0: Changed from using ImageSharp to FFmpeg.Magick due to license issues.
-      v8.1.5: Changed the video thumbnail creator to ThumbGen.Magick with ffmpeg v8.
-      v8.1.6: Adjust FFmpeg.GPL package to last ffmpeg v8.1.
-      v8.1.7: Add check for video thumbnails to make sure is video extension.
-      v8.1.10: Clean up video thumbs extra jpg files created to make thumbnails for videos.
-      v8.1.11: Make popup size the size of the image or video when displayed.
-      v8.1.13: Fix video size not working.
-      v8.1.15: Security updates and latest Nuget packages.
+        v8.1.0: Changed from using ImageSharp to FFmpeg.Magick due to license issues.
+        v8.1.5: Changed the video thumbnail creator to ThumbGen.Magick with ffmpeg v8.
+        v8.1.6: Adjust FFmpeg.GPL package to last ffmpeg v8.1.
+        v8.1.7: Add check for video thumbnails to make sure is video extension.
+        v8.1.10: Clean up video thumbs extra jpg files created to make thumbnails for videos.
+        v8.1.11: Make popup size the size of the image or video when displayed.
+        v8.1.13: Fix video size not working.
+        v8.1.15: Security updates and latest Nuget packages.
+        v8.2.0: Change Video thumbnails to FFmpegCore removing ThumbGen dependancy.
     </PackageReleaseNotes>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Remove="ffmpeg\**" />
-    <EmbeddedResource Remove="ffmpeg\**" />
-    <None Remove="ffmpeg\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="Helpers\FFmpegBinariesHelper.cs" />
@@ -53,7 +48,9 @@
   </ItemGroup>
 
 	<ItemGroup>
-    <PackageReference Include="FFmpeg.GPL" Version="[20260316.1.0]" />
+    <PackageReference Include="FFMpegCore" Version="6.0.0" />
+    <PackageReference Include="FFMpegCore.Extensions.Downloader" Version="6.0.0" />
+    <PackageReference Include="FFMpegCore.Extensions.System.Drawing.Common" Version="6.0.0" />
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
     <PackageReference Include="MetadataExtractor" Version="2.9.3" />
     <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.14" />
@@ -61,8 +58,6 @@
     <PackageReference Include="Microsoft.Extensions.Options" Version="[10.0.14]" />
     <PackageReference Include="Microsoft.Extensions.Primitives" Version="[10.0.14]" />
     <PackageReference Include="MimeTypeMapOfficial" Version="1.0.17" />
-    <PackageReference Include="ThumbGen" Version="0.5.1" />
-    <PackageReference Include="ThumbGen.Magick" Version="0.5.1" />
   </ItemGroup>
 
   <ItemGroup>

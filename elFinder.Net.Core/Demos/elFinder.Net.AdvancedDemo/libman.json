@@ -16,7 +16,7 @@
       "destination": "wwwroot/lib/jquery"
     },
     {
-      "library": "jquery-validate@1.21.0",
+      "library": "jquery-validate@1.22.1",
       "destination": "wwwroot/lib/jquery-validate"
     },
     {
@@ -28,7 +28,7 @@
       "destination": "wwwroot/lib/tinymce"
     },
     {
-      "library": "elfinder@2.1.69",
+      "library": "elfinder@2.1.70",
       "destination": "wwwroot/lib/elfinder"
     },
     {
