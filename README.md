@@ -1,7 +1,7 @@
 # elFinder.Net8
 <img src="https://raw.githubusercontent.com/mulgaBrian/elFinder.Net8/main/Assets/logo.png" alt="Logo" width="100px" />
 
-[elFinder.NetCore](https://github.com/gordon-matt/elFinder.NetCore) is a better choice as Matt has updated his project to generate video thumbnails and custom icons. It also only requires a single [NuGet package](https://www.nuget.org/packages/elFinder.NetCore/1.8.0).
+## Now using .NET10
 
 ## Getting Started
 1. Install the NuGet package: https://www.nuget.org/packages/elFinder.Net8/
@@ -23,7 +23,7 @@ Since file management is a complex topic and the requirements are diverse, here 
 2. Use interceptors (as those plugins here which use [Castle DynamicProxy](http://www.castleproject.org/projects/dynamicproxy/) and built-in .NET Core DI container).
 I changed this with some modification that suits my use cases. Some of the main differences are:
 - Remove .NET Standard 2.0 and use ASP.NET .Net10
-- Add Video thumbnails using [Magick.NET](https://github.com/dlemstra/Magick.NET) & [ThumbGen](https://github.com/thesn10/ThumbGen). Use NuGet package FFmpeg.GPL version 20260316.1.0. Have a look at the demo controller for details.
+- Add Video thumbnails using [Magick.NET](https://github.com/dlemstra/Magick.NET) & [FfmpegCore](https://github.com/rosenbjerg/FFMpegCore).
 - Follow the specification from https://github.com/Studio-42/elFinder/wiki more strictly.
 
 Some important classes and their descriptions:
