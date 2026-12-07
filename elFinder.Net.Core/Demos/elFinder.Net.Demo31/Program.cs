@@ -45,7 +45,6 @@ var app = builder.Build();
 
 // Video thumbnails need ffmpeg and ffprobe. A prebuilt copy is downloaded into ./ffmpeg
 // only when neither is already installed. That folder is gitignored. The download is GPL-licensed.
-var ffmpegLogger = app.Services.GetService<ILogger<Program>>();
 try
 {
     await FfmpegBootstrap.EnsureAsync(
@@ -58,11 +57,11 @@ try
             DownloadIfMissing = true,
             RequireFfprobe = true
         },
-        ffmpegLogger);
+        app.Logger);
 }
 catch (Exception ex)
 {
-    ffmpegLogger.LogWarning(ex, "FFmpeg setup failed. Video thumbnails are disabled.");
+    app.Logger.LogWarning(ex, "FFmpeg setup failed. Video thumbnails are disabled.");
 }
 
 var provider = new FileExtensionContentTypeProvider();
