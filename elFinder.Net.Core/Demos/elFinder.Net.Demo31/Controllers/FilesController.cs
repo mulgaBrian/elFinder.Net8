@@ -16,7 +16,7 @@ namespace elFinder.Net.Demo.Controllers
         private readonly IDriver _driver;
         private readonly IWebHostEnvironment _env;
         private readonly string _thumbFolder = ".thumb";
-        public static string TempPath { get; set; } = string.Empty;  // Path.GetTempPath();
+        public static string TempPath { get; set; } = string.Empty;
 
         public FilesController(IConnector connector, IDriver driver, IWebHostEnvironment env)
         {
@@ -57,7 +57,7 @@ namespace elFinder.Net.Demo.Controllers
                     {
                         // Case 2: for non-chunking upload
                         cmd.Files = cmd.Files?.Select(f =>
-                            new FormFileWrapper(f.OpenReadStream(), f.Length, f.Name, f.FileName.Replace(" ", "-")))!;
+                            new FormFileWrapper(f.OpenReadStream(), f.Length, f.Name, f.FileName.Replace(" ", "-")));
                     }
                 }
 
@@ -98,7 +98,7 @@ namespace elFinder.Net.Demo.Controllers
                 TempPath,
                 $"",
                 $"/api/files/thumb/",
-                thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, ".thumb", "images")))
+                thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, _thumbFolder, "images")))
             {
                 StartDirectory = PathHelper.GetFullPath(Path.Join(_env.WebRootPath, "images")),
                 Name = "Images",
@@ -114,7 +114,7 @@ namespace elFinder.Net.Demo.Controllers
                 TempPath,
                 "/downloads",
                 "/api/files/thumb/",
-                thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, ".thumb", "downloads")))
+                thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, _thumbFolder, "downloads")))
             {
                 Name = "Downloads",
                 StartDirectory = PathHelper.GetFullPath(Path.Join(_env.WebRootPath, "downloads")),
@@ -130,7 +130,7 @@ namespace elFinder.Net.Demo.Controllers
                 TempPath,
                 "/help",
                 "/api/files/thumb/",
-                thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, ".thumb", "help")))
+                thumbnailDirectory: PathHelper.GetFullPath(Path.Join(_env.WebRootPath, _thumbFolder, "help")))
             {
                 Name = "Help",
                 StartDirectory = PathHelper.GetFullPath(Path.Join(_env.WebRootPath, "help")),

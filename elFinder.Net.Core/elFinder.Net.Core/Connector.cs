@@ -32,7 +32,7 @@ namespace elFinder.Net.Core
     protected readonly IConnectorManager connectorManager = connectorManager;
 
     public virtual ConnectorOptions Options => options;
-    public virtual IList<IVolume> Volumes { get; set; } = new List<IVolume>();
+    public virtual IList<IVolume> Volumes { get; set; } = [];
     public virtual PluginManager PluginManager => pluginManager;
 
     public virtual async Task<ConnectorResult> ProcessAsync(ConnectorCommand cmd, CancellationTokenSource cancellationTokenSource = default!)
@@ -111,7 +111,7 @@ namespace elFinder.Net.Core
               infoCmd.TargetPaths = await ParsePathsAsync(infoCmd.Targets, cancellationToken: cancellationToken);
               cmd.CmdObject = infoCmd;
 
-              IVolume[] distinctVolumes = infoCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. infoCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Info);
 
               InfoResponse infoResp = await distinctVolumes[0].Driver.InfoAsync(infoCmd, cancellationToken);
@@ -174,7 +174,7 @@ namespace elFinder.Net.Core
               if (archiveCmd.Targets.Count == 0 || archiveCmd.TargetPath?.IsDirectory != true)
                 throw new CommandParamsException(ConnectorCommand.Cmd_Archive);
 
-              IVolume[] distinctVolumes = archiveCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. archiveCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1 || distinctVolumes[0].VolumeId != volume.VolumeId)
                 throw new CommandParamsException(ConnectorCommand.Cmd_Archive);
 
@@ -246,7 +246,7 @@ namespace elFinder.Net.Core
               tmbCmd.TargetPaths = await ParsePathsAsync(tmbCmd.Targets, cancellationToken: cancellationToken);
               cmd.CmdObject = tmbCmd;
 
-              IVolume[] distinctVolumes = tmbCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. tmbCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Tmb);
 
               TmbResponse tmbResp = await distinctVolumes[0].Driver.TmbAsync(tmbCmd, cancellationToken);
@@ -273,7 +273,7 @@ namespace elFinder.Net.Core
               dupCmd.TargetPaths = await ParsePathsAsync(dupCmd.Targets, cancellationToken);
               cmd.CmdObject = dupCmd;
 
-              IVolume[] distinctVolumes = dupCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. dupCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Duplicate);
 
               DuplicateResponse dupResp = await distinctVolumes[0].Driver.DuplicateAsync(dupCmd, cancellationToken);
@@ -296,7 +296,7 @@ namespace elFinder.Net.Core
                   .ToDictionary(o => o.Key, o => (string)o.Value!)!;
               cmd.CmdObject = pasteCmd;
 
-              IVolume[] distinctVolumes = pasteCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. pasteCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Paste);
 
               PasteResponse pasteResp = await distinctVolumes[0].Driver.PasteAsync(pasteCmd, cancellationToken);
@@ -360,13 +360,13 @@ namespace elFinder.Net.Core
               rmCmd.TargetPaths = await ParsePathsAsync(rmCmd.Targets, cancellationToken: cancellationToken);
               cmd.CmdObject = rmCmd;
 
-              IVolume[] distinctVolumes = rmCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. rmCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Rm);
 
               // Command 'rm' with parent and children items, it means "Empty the parent folder"
               var parents = rmCmd.TargetPaths.Select(path =>
                   path.FileSystem.Parent?.FullName).Where(name => !string.IsNullOrEmpty(name)).Distinct().ToArray();
-              rmCmd.TargetPaths = rmCmd.TargetPaths.Where(o => !parents.Contains(o.FileSystem.FullName)).ToArray();
+              rmCmd.TargetPaths = [.. rmCmd.TargetPaths.Where(o => !parents.Contains(o.FileSystem.FullName))];
 
               RmResponse rmResp = await distinctVolumes[0].Driver.RmAsync(rmCmd, cancellationToken);
               return ConnectorResult.Success(rmResp);
@@ -421,7 +421,7 @@ namespace elFinder.Net.Core
               sizeCmd.TargetPaths = await ParsePathsAsync(sizeCmd.Targets, cancellationToken: cancellationToken);
               cmd.CmdObject = sizeCmd;
 
-              IVolume[] distinctVolumes = sizeCmd.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+              IVolume[] distinctVolumes = [.. sizeCmd.TargetPaths.Select(p => p.Volume).Distinct()];
               if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Size);
 
               SizeResponse sizeResp = await distinctVolumes[0].Driver.SizeAsync(sizeCmd, cancellationToken);
@@ -548,7 +548,7 @@ namespace elFinder.Net.Core
               };
               uploadCmd.TargetPath = await ParsePathAsync(uploadCmd.Target, cancellationToken: cancellationToken);
               uploadCmd.Mimes = args.GetValueOrDefault(ConnectorCommand.Param_Mimes)!;
-              uploadCmd.Upload = cmd.Files.Where(o => o.Name == ConnectorCommand.Param_Upload).ToArray();
+              uploadCmd.Upload = [.. cmd.Files.Where(o => o.Name == ConnectorCommand.Param_Upload)];
               uploadCmd.UploadPath = args.GetValueOrDefault(ConnectorCommand.Param_UploadPath);
               uploadCmd.UploadPathInfos = await ParsePathsAsync(uploadCmd.UploadPath, cancellationToken);
               uploadCmd.MTime = args.GetValueOrDefault(ConnectorCommand.Param_MTime);
@@ -616,7 +616,7 @@ namespace elFinder.Net.Core
               if (zipdlCommand.Download != 1)
               {
                 zipdlCommand.TargetPaths = await ParsePathsAsync(zipdlCommand.Targets, cancellationToken: cancellationToken);
-                IVolume[] distinctVolumes = zipdlCommand.TargetPaths.Select(p => p.Volume).Distinct().ToArray();
+                IVolume[] distinctVolumes = [.. zipdlCommand.TargetPaths.Select(p => p.Volume).Distinct()];
                 if (distinctVolumes.Length != 1) throw new CommandParamsException(ConnectorCommand.Cmd_Zipdl);
 
                 Zipdl1stResponse zipdl1stResp = await distinctVolumes[0].Driver.ZipdlAsync(zipdlCommand, cancellationToken);
