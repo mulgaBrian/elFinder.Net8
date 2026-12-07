@@ -1,8 +1,11 @@
 ﻿using elFinder.Net.AspNetCore.Extensions;
 using elFinder.Net.AspNetCore.Helper;
 using elFinder.Net.Core;
+using elFinder.Net.Core.Http;
+using elFinder.Net.Core.Models.Command;
 using elFinder.Net.Drivers.FileSystem.Helpers;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Primitives;
 
 namespace elFinder.Net.Demo.Controllers
 {
@@ -21,28 +24,6 @@ namespace elFinder.Net.Demo.Controllers
             _connector = connector;
             _driver = driver;
             TempPath = Path.Join(env.ContentRootPath, "temp");
-
-            //bool isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
-            //bool isOsx = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-            //string os;
-            //if (env.IsDevelopment())
-            //{
-            //    os = Path.GetFullPath(".\\bin\\Debug\\net10.0\\runtimes\\win-x64\\native\\");
-            //}
-            //else
-            //{
-            //    os = Path.GetFullPath(".\\runtimes\\win-x64\\native\\");
-            //}
-            //if (isLinux) { os = "/usr/lib/x86_64-linux-gnu"; }
-            //if (isOsx) { os = "/usr/local/lib/"; } // /opt/homebrew/lib/
-            //try
-            //{
-            //    FFmpegBindings.Initialize(os);
-            //}
-            //catch (Exception ex)
-            //{
-            //    Console.WriteLine(ex.Message);
-            //}
         }
 
         [Route("connector")]
@@ -53,6 +34,33 @@ namespace elFinder.Net.Demo.Controllers
                 await SetupConnectorAsync();
                 Core.Models.Command.ConnectorCommand cmd = ConnectorHelper.ParseCommand(Request);
                 CancellationTokenSource ccTokenSource = ConnectorHelper.RegisterCcTokenSource(HttpContext);
+
+                // Replace spaces in uploaded file name.
+                if (cmd.Cmd == ConnectorCommand.Cmd_Upload)
+                {
+                    // Case 1: for chunking upload
+                    if (cmd.Args.TryGetValue(ConnectorCommand.Param_Chunk, out StringValues chunk) && chunk.ToString().Length > 0)
+                    {
+                        var isChunkMerge = !cmd.Args.TryGetValue(ConnectorCommand.Param_Cid, out StringValues cid) || cid.ToString().Length == 0;
+                        if (isChunkMerge)
+                        {
+                            string fileName = cmd.Form["upload[]"]!.ToString().Replace(" ", "-");
+                            //fileName = fileName.Replace(" ", "-");
+                            var overrideForm = new Dictionary<string, StringValues>(cmd.Form)
+                            {
+                                [ConnectorCommand.Param_Upload] = fileName
+                            };
+                            cmd.Form = overrideForm;
+                        }
+                    }
+                    else
+                    {
+                        // Case 2: for non-chunking upload
+                        cmd.Files = cmd.Files?.Select(f =>
+                            new FormFileWrapper(f.OpenReadStream(), f.Length, f.Name, f.FileName.Replace(" ", "-")))!;
+                    }
+                }
+
                 Core.Models.Result.ConnectorResult conResult = await _connector.ProcessAsync(cmd, ccTokenSource);
                 IActionResult actionResult = conResult.ToActionResult(HttpContext);
                 return actionResult;
