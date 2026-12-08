@@ -17,7 +17,7 @@
       See the example project on Github for usage detail.
     </Description>
     <PackageIcon>logo.png</PackageIcon>
-    <Version>8.2.0</Version>
+    <Version>8.2.1</Version>
     <OutputType>Library</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>annotations</Nullable>
@@ -39,6 +39,7 @@
         v8.1.13: Fix video size not working.
         v8.1.15: Security updates and latest Nuget packages.
         v8.2.0: Change Video thumbnails to FFmpegCore removing ThumbGen dependancy.
+        v8.2.1: Update NuGet Packages.
     </PackageReleaseNotes>
   </PropertyGroup>
 
@@ -51,12 +52,12 @@
     <PackageReference Include="FFMpegCore" Version="6.0.0" />
     <PackageReference Include="FFMpegCore.Extensions.Downloader" Version="6.0.0" />
     <PackageReference Include="FFMpegCore.Extensions.System.Drawing.Common" Version="6.0.0" />
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
     <PackageReference Include="MetadataExtractor" Version="2.9.3" />
     <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.14" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.15]" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="[10.0.14]" />
-    <PackageReference Include="Microsoft.Extensions.Primitives" Version="[10.0.14]" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.16]" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="[10.0.16]" />
+    <PackageReference Include="Microsoft.Extensions.Primitives" Version="[10.0.16]" />
     <PackageReference Include="MimeTypeMapOfficial" Version="1.0.17" />
   </ItemGroup>
 
